@@ -591,6 +591,11 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
         stopRinging();
         if (!answered) {
             for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; ++i) {
+                // Novagram: only an account that got the call can have ignoreSetOnline set; building MessagesController
+                // for every empty slot would build its database and connection (32-account limit).
+                if (!UserConfig.getInstance(i).isClientActivated()) {
+                    continue;
+                }
                 MessagesController.getInstance(i).ignoreSetOnline = false;
             }
             AndroidUtilities.runOnUIThread(() -> {

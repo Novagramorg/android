@@ -721,6 +721,10 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 builder.setPositiveButton(getString(R.string.Stop), (dialogInterface, i) -> {
                     if (fragment instanceof DialogsActivity) {
                         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                            // Novagram: no empty slots (see LocationController.getLocationsCount).
+                            if (!UserConfig.getInstance(a).isClientActivated()) {
+                                continue;
+                            }
                             LocationController.getInstance(a).removeAllLocationSharings();
                         }
                     } else {
@@ -805,6 +809,10 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     account = fragment.getCurrentAccount();
                 } else if (LocationController.getLocationsCount() == 1) {
                     for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                        // Novagram: no empty slots (see LocationController.getLocationsCount).
+                        if (!UserConfig.getInstance(a).isClientActivated()) {
+                            continue;
+                        }
                         ArrayList<LocationController.SharingLocationInfo> arrayList = LocationController.getInstance(a).sharingLocationsUI;
                         if (!arrayList.isEmpty()) {
                             LocationController.SharingLocationInfo info = LocationController.getInstance(a).sharingLocationsUI.get(0);
@@ -1718,6 +1726,10 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 String str;
                 ArrayList<LocationController.SharingLocationInfo> infos = new ArrayList<>();
                 for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                    // Novagram: no empty slots (see LocationController.getLocationsCount).
+                    if (!UserConfig.getInstance(a).isClientActivated()) {
+                        continue;
+                    }
                     infos.addAll(LocationController.getInstance(a).sharingLocationsUI);
                 }
                 if (infos.size() == 1) {

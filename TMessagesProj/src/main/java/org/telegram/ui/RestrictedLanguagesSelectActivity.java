@@ -547,6 +547,11 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
                 invalidateRestrictedLanguages();
 
                 for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; ++i) {
+                    // Novagram: empty slots have nothing to translate; MessagesController.getInstance would build their
+                    // database and connection (32-account limit).
+                    if (!UserConfig.getInstance(i).isClientActivated()) {
+                        continue;
+                    }
                     final int account = i;
                     try {
                         MessagesController.getInstance(account).getTranslateController().checkRestrictedLanguagesUpdate();

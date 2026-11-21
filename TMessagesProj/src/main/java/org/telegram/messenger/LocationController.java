@@ -971,6 +971,14 @@ public class LocationController extends BaseController implements NotificationCe
     public static int getLocationsCount() {
         int count = 0;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            // Novagram: skip slots with no account. Building their LocationController builds MessagesStorage (a
+            // database) and ConnectionsManager (a native network instance that connects) for every one of the 32 slots,
+            // and this runs whenever a FragmentContextView is attached, i.e. at startup. Such a slot never shares a
+            // location: logout clears the lists (MessagesController.cleanup) and deletes the database. Every loop over
+            // sharingLocationsUI uses this same rule, so counts and positions across accounts stay consistent.
+            if (!UserConfig.getInstance(a).isClientActivated()) {
+                continue;
+            }
             count += LocationController.getInstance(a).sharingLocationsUI.size();
         }
         return count;

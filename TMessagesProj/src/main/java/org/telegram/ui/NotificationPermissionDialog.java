@@ -132,6 +132,11 @@ public class NotificationPermissionDialog extends BottomSheet implements Notific
     public void updateCounter() {
         int counter = 0;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; ++a) {
+            // Novagram: an empty slot has no unread count, and MessagesStorage.getInstance would build its database
+            // and connection (see LocationController.getLocationsCount).
+            if (!UserConfig.getInstance(a).isClientActivated()) {
+                continue;
+            }
             MessagesStorage messagesStorage = MessagesStorage.getInstance(a);
             // Novagram: nor do hidden accounts count here.
             if (messagesStorage != null && !org.fenixuz.hidden.HiddenAccounts.isHidden(a)) {
